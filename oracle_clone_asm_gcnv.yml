@@ -1,0 +1,82 @@
+---
+- name: Check to drop existing clone sid for refresh
+  hosts: ora_clone
+  gather_facts: True
+  vars_files:
+    - roles/oracle/defaults/main.yml
+    - roles/linux/defaults/main.yml
+    - roles/ontap/defaults/main.yml
+  tasks:
+    - name: Call clone check/drop tasks block 
+      include_role:
+        name: oracle
+        tasks_from: ora_clone_drop.yml
+  tags:
+    - ora_clone_drop
+
+- name: Purge exising ANF DB volumes for clone refresh
+  hosts: gcp
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml
+  tasks:
+    - name: Call anf volumes purge tasks block
+      include_role:
+        name: ontap
+        tasks_from: anf_volume_purge.yml
+  tags:
+    - anf_vols_purge
+
+- name: Stage standby DB for consistent snapshot
+  hosts: ora_stdby
+  gather_facts: True
+  vars_files:
+    - roles/oracle/defaults/main.yml
+    - roles/linux/defaults/main.yml
+    - roles/ontap/defaults/main.yml
+  tasks:
+    - name: Call presnap tasks block before snapshot
+      include_role:
+        name: oracle
+        tasks_from: ora_presnap.yml
+  tags:
+    - ora_stdby_presnap
+
+- name: Take snap and create clone volumes at anf storage pool
+  hosts: gcp
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml
+    - roles/oracle/defaults/main.yml
+  roles:
+    - role: ontap
+  tags:
+    - anf_vols_clone
+
+- name: Enable standby DB for managed recovery
+  hosts: ora_stdby
+  gather_facts: True
+  vars_files:
+    - roles/oracle/defaults/main.yml
+    - roles/linux/defaults/main.yml
+    - roles/ontap/defaults/main.yml
+  tasks:
+    - name: Call postsnap tasks block after snapshot
+      include_role:
+        name: oracle
+        tasks_from: ora_postsnap.yml
+  tags:
+    - ora_stdby_postsnap
+
+- name: Clone Oracle DB from Data Guard standby with asm/anf
+  hosts: ora_clone
+  gather_facts: True
+  vars_files:
+    - roles/oracle/defaults/main.yml
+    - roles/linux/defaults/main.yml
+    - roles/ontap/defaults/main.yml
+  roles:
+    - role: oracle
+  tags:
+    - ora_clone_create
+

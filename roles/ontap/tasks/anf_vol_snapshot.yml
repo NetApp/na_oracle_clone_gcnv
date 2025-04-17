@@ -1,0 +1,47 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Take ANF DB volumes snapshot for clone refresh
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Create snapshot api files
+      ansible.builtin.template:
+        src: snapshot.json
+        dest: "{{ tmp_dir }}/snapfile.{{ item.1 }}"
+      with_together:
+        - "{{ volname }}"
+        - "{{ fsids }}"
+        - "{{ data_vols }}"
+      tags:
+        - anf_snap_file
+
+    - name: Delete an existing snapshot of all DB volumes in sequence if exist
+      command: >
+        curl -X DELETE  -H "Authorization: Bearer {{ token1 }}" -H "Content-Type: application/json"
+        https://management.azure.com/subscriptions/{{ subscription }}/resourceGroups/{{ resource_group }}/providers/Microsoft.NetApp/netAppAccounts/{{ storage_account }}/capacityPools/{{ anf_pool }}/volumes/{{ item }}/snapshots/snap_clone_{{ item }}-{{ clone_sid|lower }}?api-version=2022-05-01
+      with_items:
+        - "{{ data_vols }}"
+      tags:
+        - anf_snap_del
+
+    - name: Pause to allow snapshots delete to complete
+      ansible.builtin.pause:
+        seconds: 20
+
+    - name: Take a snapshot of all DB volumes in sequence
+      command: >
+        curl -d "@{{ tmp_dir }}/snapfile.{{ item.1 }}" -X PUT -H "Authorization: Bearer {{ token1 }}" -H "Content-Type: application/json" 
+        https://management.azure.com/subscriptions/{{ subscription }}/resourceGroups/{{ resource_group }}/providers/Microsoft.NetApp/netAppAccounts/{{ storage_account }}/capacityPools/{{ anf_pool }}/volumes/{{ item.0 }}/Snapshots/snap_clone_{{ item.0 }}-{{ clone_sid|lower }}?api-version=2022-05-01
+      with_together:
+        - "{{ data_vols }}"
+        - "{{ fsids }}"
+      tags:
+        - anf_snap_snap
+
+    - name: Pause to allow snapshots to complete
+      ansible.builtin.pause:
+        seconds: 20
+
+  tags:
+    - anf_snapshot_snap
+      
+# ----------------------------------------------------------------------------------------------------------------------

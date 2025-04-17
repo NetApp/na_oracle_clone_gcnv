@@ -1,0 +1,27 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Retrieve DB volumes snapshots details to set facts needed for snapshot and clone
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Get DB volumes snapshots details to set facts
+      command: > 
+        curl -X GET -H 'Authorization: Bearer {{ token1 }}' 
+        https://management.azure.com/subscriptions/{{ subscription }}/resourceGroups/{{ resource_group }}/providers/Microsoft.NetApp/netAppAccounts/{{ storage_account }}/capacityPools/{{ anf_pool }}/volumes/{{ item }}/snapshots/snap_clone_{{ item }}-{{ clone_sid|lower }}?api-version=2024-09-01
+      with_items:
+        - '{{ data_vols }}'
+      register: snap_details
+
+    - set_fact:
+        snapids: "{{ snapids | default([]) + [item.stdout | from_json | json_query('id')] }}"
+      with_items:
+        - "{{ snap_details.results}}"
+
+    - debug:
+        msg: "{{ snapids }}"
+
+  tags:
+    - anf_clone_fact
+    - anf_clone_file
+    - anf_snap_clone
+    - anf_snapshot_clone
+

@@ -1,0 +1,57 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Take a snapshot when DB is in consistent state and create DB clone volumes for clone or clone refresh
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Get authentication token for ANF connection
+      include_tasks: anf_auth_token.yml
+      tags:
+        - anf_auth_token
+        - anf_snap_fact
+        - anf_snap_file
+        - anf_snap_del
+        - anf_snap_snap
+        - anf_snapshot_snap
+        - anf_clone_fact
+        - anf_clone_file
+        - anf_snap_clone
+        - anf_snapshot_clone
+
+    - name: Set facts for DB volumes
+      include_tasks: anf_vol_setfact.yml
+      tags:
+        - anf_vols_fact
+        - anf_snap_file
+        - anf_snap_snap
+        - anf_snapshot_snap
+        - anf_clone_fact
+        - anf_clone_file
+        - anf_snap_clone
+        - anf_snapshot_clone
+
+    - name: Take snapshot of all DB volumes
+      include_tasks: anf_vol_snapshot.yml
+      tags:
+        - anf_snap_file
+        - anf_snap_del
+        - anf_snap_snap
+        - anf_snapshot_snap
+
+    - name: Set facts for DB volumes snapshots
+      include_tasks: anf_snap_setfact.yml
+      tags:
+        - anf_clone_fact
+        - anf_clone_file
+        - anf_snap_clone
+        - anf_snapshot_clone
+
+    - name: Clone DB volumes from snapshots
+      include_tasks: anf_vol_snapclone.yml
+      tags:
+        - anf_clone_fact
+        - anf_clone_file
+        - anf_snap_clone
+        - anf_snapshot_clone
+
+
+# ----------------------------------------------------------------------------------------------------------------------

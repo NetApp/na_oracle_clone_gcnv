@@ -1,0 +1,9 @@
+#Oracle hosts
+[ora_stdby]
+oras ansible_host=35.219.129.195 ansible_ssh_private_key_file=oras.pem
+
+[ora_clone]
+orac ansible_host=52.148.142.212 ansible_ssh_private_key_file=orac.pem
+
+[gcp]
+localhost ansible_connection=local
