@@ -4,54 +4,54 @@
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
     - name: Get authentication token for ANF connection
-      include_tasks: anf_auth_token.yml
+      include_tasks: gcp_auth_token.yml
       tags:
-        - anf_auth_token
-        - anf_snap_fact
-        - anf_snap_file
-        - anf_snap_del
-        - anf_snap_snap
-        - anf_snapshot_snap
-        - anf_clone_fact
-        - anf_clone_file
-        - anf_snap_clone
-        - anf_snapshot_clone
+        - gcp_auth_token
+        - gcp_snap_fact
+        - gcp_snap_file
+        - gcp_snap_del
+        - gcp_snap_snap
+        - gcp_snapshot_snap
+        - gcp_clone_fact
+        - gcp_clone_file
+        - gcp_snap_clone
+        - gcp_snapshot_clone
 
     - name: Set facts for DB volumes
-      include_tasks: anf_vol_setfact.yml
+      include_tasks: gcp_vol_setfact.yml
       tags:
-        - anf_vols_fact
-        - anf_snap_file
-        - anf_snap_snap
-        - anf_snapshot_snap
-        - anf_clone_fact
-        - anf_clone_file
-        - anf_snap_clone
-        - anf_snapshot_clone
+        - gcp_vols_fact
+        - gcp_snap_file
+        - gcp_snap_snap
+        - gcp_snapshot_snap
+        - gcp_clone_fact
+        - gcp_clone_file
+        - gcp_snap_clone
+        - gcp_snapshot_clone
 
     - name: Take snapshot of all DB volumes
-      include_tasks: anf_vol_snapshot.yml
+      include_tasks: gcp_vol_snapshot.yml
       tags:
-        - anf_snap_file
-        - anf_snap_del
-        - anf_snap_snap
-        - anf_snapshot_snap
+        - gcp_snap_file
+        - gcp_snap_del
+        - gcp_snap_snap
+        - gcp_snapshot_snap
 
     - name: Set facts for DB volumes snapshots
-      include_tasks: anf_snap_setfact.yml
+      include_tasks: gcp_snap_setfact.yml
       tags:
-        - anf_clone_fact
-        - anf_clone_file
-        - anf_snap_clone
-        - anf_snapshot_clone
+        - gcp_clone_fact
+        - gcp_clone_file
+        - gcp_snap_clone
+        - gcp_snapshot_clone
 
     - name: Clone DB volumes from snapshots
-      include_tasks: anf_vol_snapclone.yml
+      include_tasks: gcp_vol_snapclone.yml
       tags:
-        - anf_clone_fact
-        - anf_clone_file
-        - anf_snap_clone
-        - anf_snapshot_clone
+        - gcp_clone_fact
+        - gcp_clone_file
+        - gcp_snap_clone
+        - gcp_snapshot_clone
 
 
 # ----------------------------------------------------------------------------------------------------------------------

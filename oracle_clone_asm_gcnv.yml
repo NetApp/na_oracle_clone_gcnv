@@ -20,12 +20,12 @@
   vars_files:
     - roles/ontap/defaults/main.yml
   tasks:
-    - name: Call anf volumes purge tasks block
+    - name: Call gcp volumes purge tasks block
       include_role:
         name: ontap
-        tasks_from: anf_volume_purge.yml
+        tasks_from: gcp_volume_purge.yml
   tags:
-    - anf_vols_purge
+    - gcp_vols_purge
 
 - name: Stage standby DB for consistent snapshot
   hosts: ora_stdby
@@ -42,7 +42,7 @@
   tags:
     - ora_stdby_presnap
 
-- name: Take snap and create clone volumes at anf storage pool
+- name: Take snap and create clone volumes at gcp storage pool
   hosts: gcp
   gather_facts: False
   vars_files:
@@ -51,7 +51,7 @@
   roles:
     - role: ontap
   tags:
-    - anf_vols_clone
+    - gcp_vols_clone
 
 - name: Enable standby DB for managed recovery
   hosts: ora_stdby
@@ -68,7 +68,7 @@
   tags:
     - ora_stdby_postsnap
 
-- name: Clone Oracle DB from Data Guard standby with asm/anf
+- name: Clone Oracle DB from Data Guard standby with asm/gcp
   hosts: ora_clone
   gather_facts: True
   vars_files:
