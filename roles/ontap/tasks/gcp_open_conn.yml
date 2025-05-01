@@ -1,25 +1,13 @@
 ---
 # ----------------------------------------------------------------------------------------------------------------------
-# Get GCP connection token
+# Establish connection to GCP via cli
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
     - name: Login to GCP with service key from cli
       command: "gcloud auth activate-service-account --key-file {{ key_file }}"
 
-    - name: Get access token for GCP
-      command: "gcloud auth print-access-token"
-      register: result1
-
-    - set_fact:
-        token1: "{{ result1.stdout_lines }}"
-
-    - debug:
-        msg: "{{ token1 }}"
-
   tags:
-    - gcp_auth_token
-    - gcp_snap_fact
-    - gcp_snap_file
+    - gcp_open_conn
     - gcp_snap_del
     - gcp_snap_snap
     - gcp_snap_shot

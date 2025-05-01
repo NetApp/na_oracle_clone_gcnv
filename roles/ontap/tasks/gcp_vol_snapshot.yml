@@ -1,47 +1,63 @@
 ---
 # ----------------------------------------------------------------------------------------------------------------------
-# Take ANF DB volumes snapshot for clone refresh
+# Take GCP DB volumes snapshot for clone refresh
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
-    - name: Create snapshot api files
-      ansible.builtin.template:
-        src: snapshot.json
-        dest: "{{ tmp_dir }}/snapfile.{{ item.1 }}"
-      with_together:
-        - "{{ volname }}"
-        - "{{ fsids }}"
+    - name: List an existing snapshot of all DB volumes in sequence if exist
+      command: >
+        gcloud netapp volumes snapshots list --project={{ project_id }} --location={{ location }} --volume={{ item }}
+        --project={{ project_id }}
+        --location={{ location }}
+        --volume={{ item }}
+      with_items:
         - "{{ data_vols }}"
+      register: chk_snapshot
       tags:
-        - anf_snap_file
+        - gcp_snap_dele
+
+    - set_fact:
+        snapchk_err: "{{ snapchk_err | default([]) + [item.stderr] }}"
+      with_items:
+        - "{{ chk_snapshot.results}}"
+      tags:
+        - gcp_snap_dele
 
     - name: Delete an existing snapshot of all DB volumes in sequence if exist
       command: >
-        curl -X DELETE  -H "Authorization: Bearer {{ token1 }}" -H "Content-Type: application/json"
-        https://management.azure.com/subscriptions/{{ subscription }}/resourceGroups/{{ resource_group }}/providers/Microsoft.NetApp/netAppAccounts/{{ storage_account }}/capacityPools/{{ anf_pool }}/volumes/{{ item }}/snapshots/snap_clone_{{ item }}-{{ clone_sid|lower }}?api-version=2022-05-01
-      with_items:
+        gcloud netapp volumes snapshots delete snapclone-{{ item.0 }}-{{ clone_sid|lower }} --project={{ project_id }} --location={{ location }} --volume={{ item.0 }}
+        --project={{ project_id }}
+        --location={{ location }}
+        --volume={{ item.0 }}
+        --async
+      with_together:
         - "{{ data_vols }}"
+        - "{{ snapchk_err }}"
+      when: item.1 == ""
       tags:
-        - anf_snap_del
+        - gcp_snap_dele
 
     - name: Pause to allow snapshots delete to complete
       ansible.builtin.pause:
-        seconds: 20
+        seconds: 25
+      when: snapchk_err[0] == ""
 
     - name: Take a snapshot of all DB volumes in sequence
       command: >
-        curl -d "@{{ tmp_dir }}/snapfile.{{ item.1 }}" -X PUT -H "Authorization: Bearer {{ token1 }}" -H "Content-Type: application/json" 
-        https://management.azure.com/subscriptions/{{ subscription }}/resourceGroups/{{ resource_group }}/providers/Microsoft.NetApp/netAppAccounts/{{ storage_account }}/capacityPools/{{ anf_pool }}/volumes/{{ item.0 }}/Snapshots/snap_clone_{{ item.0 }}-{{ clone_sid|lower }}?api-version=2022-05-01
-      with_together:
+        gcloud netapp volumes snapshots create snapclone-{{ item }}-{{ clone_sid|lower }} --project={{ project_id }} --location={{ location }} --volume={{ item }} 
+        --project={{ project_id }}
+        --location={{ location }} 
+        --volume={{ item }}
+        --async
+      with_items:
         - "{{ data_vols }}"
-        - "{{ fsids }}"
       tags:
-        - anf_snap_snap
+        - gcp_snap_snap
 
     - name: Pause to allow snapshots to complete
       ansible.builtin.pause:
-        seconds: 20
+        seconds: 25
 
   tags:
-    - anf_snapshot_snap
+    - gcp_snapshot_snap
       
 # ----------------------------------------------------------------------------------------------------------------------
