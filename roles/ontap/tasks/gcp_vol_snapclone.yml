@@ -3,35 +3,28 @@
 # Clone DB volumes from snapshots taken for clone or refresh
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
-    - name: Create snap clone api files
-      ansible.builtin.template:
-        src: snapclone.json
-        dest: "{{ tmp_dir }}/clonefile.{{ item.1 }}"
-      with_together:
-        - "{{ location }}"
-        - "{{ data_vols }}"
-        - "{{ service }}"
-        - "{{ volsize }}"
-        - "{{ snapids }}"
-        - "{{ subnet }}"
-      tags:
-        - anf_clone_file
-        - anf_snap_clone
-
     - name: Clone DB volumes in sequence
       command: >
-        curl -d "@{{ tmp_dir }}/clonefile.{{ item }}" -X PUT -H "Authorization: Bearer {{ token1 }}" -H "Content-Type: application/json" 
-        https://management.azure.com/subscriptions/{{ subscription }}/resourceGroups/{{ resource_group }}/providers/Microsoft.NetApp/netAppAccounts/{{ storage_account }}/capacityPools/{{ anf_pool }}/volumes/{{ item }}-{{ clone_sid|lower}}?api-version=2020-02-01
-      with_items:
+        gcloud netapp volumes create {{ item.0 }}-{{ clone_sid|lower }}
+        --project={{ project_id }}
+        --location={{ location }}
+        --storage-pool={{ item.1 }}
+        --capacity={{ item.2 }}
+        --protocols={{ protocol }}
+        --share-name={{ item.3 }}-{{ clone_sid|lower }}
+        --source-snapshot=projects/{{ project_id }}/locations/{{ location }}/volumes/{{ item.0 }}/snapshots/snapclone-{{ item.0 }}-{{ clone_sid|lower }}
+        --async
+      with_together:
         - "{{ data_vols }}"
-      tags:
-        - anf_snap_clone
+        - "{{ storage_pool }}"
+        - "{{ volsize }}"
+        - "{{ share_name }}"
 
     - name: Pause to allow snapshots volumes clone to complete
       ansible.builtin.pause:
         seconds: 120 
 
   tags:
-    - anf_snapshot_clone
+    - gcp_snapshot_clone
       
 # ----------------------------------------------------------------------------------------------------------------------

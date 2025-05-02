@@ -12,51 +12,38 @@
         - '{{ data_vols }}'
       register: vol_details
 
+    - set_fact:
+        vollist: "{{ vollist | default([]) + [item.stdout_lines | select('search', 'capacityGib') | first] }}"
+      with_items:
+        - "{{ vol_details.results}}"
     - debug:
-        msg: "{{ vol_details }}"
+        msg: "{{ vollist}}"
 
     - set_fact:
-        volsize: "{{ volsize | default([]) + [item.stdout_lines | selectattr('key', 'equalto', 'capacityGib') | first] }}"
-#        volsize: "{{ volsize | default([]) + [item.stdout_lines | json_query('[?name=`capacityGib`]')] }}"
+        volsize: "{{ volsize | default([]) + [ item.split(': ')[1] ] }}"
+      with_items:
+        - "{{ vollist}}"
+
+    - set_fact:
+        spool: "{{ spool | default([]) + [item.stdout_lines | select('search', 'storagePool') | first] }}"
       with_items:
         - "{{ vol_details.results}}"
 
-    - debug:
-        msg: "{{ volsize }}"
+    - set_fact:
+        storage_pool: "{{ storage_pool | default([]) + [ item.split(': ')[1] ] }}"
+      with_items:
+        - "{{ spool }}"
 
-#    - set_fact:
-#        fsids: "{{ fsids | default([]) + [item.stdout | from_json | json_query('properties.fileSystemId')] }}"
-#      with_items:
-#        - "{{ vol_details.results}}"
+    - set_fact:
+        share: "{{ share | default([]) + [item.stdout_lines | select('search', 'shareName') | first] }}"
+      with_items:
+        - "{{ vol_details.results}}"
 
-#    - set_fact:
-#        location: "{{ location | default([]) + [item.stdout | from_json | json_query('location')] }}"
-#      with_items:
-#        - "{{ vol_details.results}}"
-
-#    - set_fact:
-#        volname: "{{ volname | default([]) + [item.stdout | from_json | json_query('name')] }}"
-#      with_items:
-#        - "{{ vol_details.results}}"
-
-#    - set_fact:
-#        subnet: "{{ subnet | default([]) + [item.stdout | from_json | json_query('properties.subnetId')] }}"
-#      with_items:
-#        - "{{ vol_details.results}}"
-
-#    - set_fact:
-#        service: "{{ service | default([]) + [item.stdout | from_json | json_query('properties.serviceLevel')] }}"
-#      with_items:
-#        - "{{ vol_details.results}}"
-
-#    - set_fact:
-#        volsize: "{{ volsize | default([]) + [item.stdout | from_json | json_query('properties.usageThreshold')] }}"
-#      with_items:
-#        - "{{ vol_details.results}}"
+    - set_fact:
+        share_name: "{{ share_name | default([]) + [ item.split(': ')[1] ] }}"
+      with_items:
+        - "{{ share }}"
 
   tags:
     - gcp_vols_fact
-    - gcp_clone_fact
-    - gcp_clone_file
-    - gcp_snap_clone
     - gcp_snapshot_clone

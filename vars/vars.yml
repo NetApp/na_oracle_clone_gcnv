@@ -14,7 +14,7 @@ key_file: /home/admin/google-cloud-sdk/service_key.json
 # Cloned DB volumes from standby DB
 project_id: cvs-pm-host-1p
 location: us-west4
-gcnv_pool: gcnv-ora-west
+protocol: nfsv3
 data_vols:
   - "{{ groups.ora_stdby[0] }}-u02"
   - "{{ groups.ora_stdby[0] }}-u03"

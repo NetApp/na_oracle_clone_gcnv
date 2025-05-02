@@ -14,7 +14,7 @@
   tags:
     - ora_clone_drop
 
-- name: Purge exising ANF DB volumes for clone refresh
+- name: Purge exising clone DB volumes for clone refresh
   hosts: gcp
   gather_facts: False
   vars_files:
@@ -42,7 +42,7 @@
   tags:
     - ora_stdby_presnap
 
-- name: Take snap and create clone volumes at gcp storage pool
+- name: Take snap and create clone DB volumes 
   hosts: gcp
   gather_facts: False
   vars_files:
@@ -68,7 +68,7 @@
   tags:
     - ora_stdby_postsnap
 
-- name: Clone Oracle DB from Data Guard standby with asm/gcp
+- name: Clone Oracle DB at clone host from Data Guard standby 
   hosts: ora_clone
   gather_facts: True
   vars_files:

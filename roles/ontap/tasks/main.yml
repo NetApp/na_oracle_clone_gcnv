@@ -7,19 +7,15 @@
       include_tasks: gcp_open_conn.yml
       tags:
         - gcp_open_conn
-        - gcp_snap_list
         - gcp_snap_dele
         - gcp_snap_snap
         - gcp_snapshot_snap
-        - gcp_clone_fact
-        - gcp_clone_file
-        - gcp_snap_clone
+        - gcp_vols_fact
         - gcp_snapshot_clone
 
     - name: Take snapshot of all DB volumes
       include_tasks: gcp_vol_snapshot.yml
       tags:
-        - gcp_snap_list
         - gcp_snap_dele
         - gcp_snap_snap
         - gcp_snapshot_snap
@@ -28,26 +24,11 @@
       include_tasks: gcp_vol_setfact.yml
       tags:
         - gcp_vols_fact
-        - gcp_snap_file
-        - gcp_clone_fact
-        - gcp_clone_file
-        - gcp_snap_clone
-        - gcp_snapshot_clone
-
-    - name: Set facts for DB volumes snapshots
-      include_tasks: gcp_snap_setfact.yml
-      tags:
-        - gcp_clone_fact
-        - gcp_clone_file
-        - gcp_snap_clone
         - gcp_snapshot_clone
 
     - name: Clone DB volumes from snapshots
       include_tasks: gcp_vol_snapclone.yml
       tags:
-        - gcp_clone_fact
-        - gcp_clone_file
-        - gcp_snap_clone
         - gcp_snapshot_clone
 
 
