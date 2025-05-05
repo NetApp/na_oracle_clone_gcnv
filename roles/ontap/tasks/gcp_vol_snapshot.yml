@@ -3,6 +3,9 @@
 # Take GCP DB volumes snapshot for clone refresh
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
+    - name: Login to GCP with service key from cli
+      command: "gcloud auth activate-service-account --key-file {{ key_file }}"
+
     - name: List an existing snapshot of all DB volumes in sequence if exist
       command: >
         gcloud netapp volumes snapshots list --project={{ project_id }} --location={{ location }} --volume={{ item }}

@@ -42,16 +42,18 @@
   tags:
     - ora_stdby_presnap
 
-- name: Take snap and create clone DB volumes 
+- name: Delete existing snapshot if exist and take a new volume snapshot
   hosts: gcp
   gather_facts: False
   vars_files:
     - roles/ontap/defaults/main.yml
-    - roles/oracle/defaults/main.yml
-  roles:
-    - role: ontap
+  tasks:
+    - name: Call gcp volumes snapshot tasks block
+      include_role:
+        name: ontap
+        tasks_from: gcp_vol_snapshot.yml
   tags:
-    - gcp_vols_clone
+    - gcp_vols_snapshot
 
 - name: Enable standby DB for managed recovery
   hosts: ora_stdby
@@ -67,6 +69,17 @@
         tasks_from: ora_postsnap.yml
   tags:
     - ora_stdby_postsnap
+
+- name: Create clone DB volumes from snapshot
+  hosts: gcp
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml
+    - roles/oracle/defaults/main.yml
+  roles:
+    - role: ontap
+  tags:
+    - gcp_vols_clone
 
 - name: Clone Oracle DB at clone host from Data Guard standby 
   hosts: ora_clone

@@ -13,6 +13,7 @@
         --protocols={{ protocol }}
         --share-name={{ item.3 }}-{{ clone_sid|lower }}
         --source-snapshot=projects/{{ project_id }}/locations/{{ location }}/volumes/{{ item.0 }}/snapshots/snapclone-{{ item.0 }}-{{ clone_sid|lower }}
+        --export-policy=allowed-clients={{ nfs_client }},has-root-access=true,access-type=READ_WRITE,nfsv3=true
         --async
       with_together:
         - "{{ data_vols }}"

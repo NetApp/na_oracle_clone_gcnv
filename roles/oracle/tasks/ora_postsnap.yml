@@ -8,6 +8,17 @@
         dest: "{{ tmp_dir }}/ora_postsnap.sql"
       become: true
       become_user: '{{ oracle_user }}'
+      when: dg_mode == 'MaxPerformance'
+      tags:
+        - ora_postsnap_sql
+
+    - name: Copy postsnap script to standby host
+      ansible.builtin.template:
+        src: ora_postsnap_sync.cmd
+        dest: "{{ tmp_dir }}/ora_postsnap.sql"
+      become: true
+      become_user: '{{ oracle_user }}'
+      when: dg_mode == 'MaxAvailability'
       tags:
         - ora_postsnap_sql
 

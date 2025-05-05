@@ -32,7 +32,8 @@ nfs_lifs:
   - 10.165.128.197
   - 10.165.128.197
   - 10.165.128.197
-  - 10.165.128.197
+
+nfs_client: 0.0.0.0/0
 
 ###########################################
 ### Linux env specific config variables ###
@@ -49,7 +50,7 @@ oracle_base: /u01/app/oracle
 oracle_sid: NTAP
 db_unique_name: NTAP_LA
 oracle_home: '{{ oracle_base }}/product/19.0.0/{{ oracle_sid }}'
-spfile: '+DATA/{{ db_unique_name }}/PARAMETERFILE/spfile.289.1190302433'
+spfile: '+DATA/{{ db_unique_name }}/PARAMETERFILE/spfile.289.1198520783'
 adump: '{{ oracle_base }}/admin/{{ db_unique_name }}/adump'
 grid_home: /u01/app/oracle/product/19.0.0/grid
 asm_disk_groups:
@@ -59,3 +60,7 @@ asm_disk_groups:
 # Clond DB configuration
 clone_sid: NTAPDEV
 sys_pwd: "XXXXXXXX"
+
+# Data Guard mode - MaxAvailability or MaxPerformance
+dg_mode: MaxAvailability
+
