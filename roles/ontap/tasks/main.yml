@@ -7,6 +7,9 @@
       include_tasks: gcp_open_conn.yml
       tags:
         - gcp_open_conn
+        - gcp_snap_del
+        - gcp_snap_snap
+        - gcp_snapshot_snap
         - gcp_vols_fact
         - gcp_snapshot_clone
 

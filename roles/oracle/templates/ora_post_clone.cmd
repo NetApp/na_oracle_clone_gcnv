@@ -1,4 +1,5 @@
 startup mount pfile='{{ oracle_home }}/dbs/init{{ clone_sid }}.ora';
+alter database flashback off;
 alter database noarchivelog;
 alter database open resetlogs;
 create spfile from pfile='{{ oracle_home }}/dbs/init{{ clone_sid }}.ora';

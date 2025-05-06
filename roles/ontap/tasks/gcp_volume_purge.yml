@@ -6,19 +6,6 @@
     - name: Login to GCP with service key from cli
       command: "gcloud auth activate-service-account --key-file {{ key_file }}"
 
-#    - name: Get access token for GCP
-#      command: "gcloud auth print-access-token"
-#      register: result
-
-#    - debug:
-#        msg: "{{ result }}"
-
-#    - set_fact:
-#        token: "{{ result.stdout_lines }}"
-
-#    - debug:
-#        msg: '{{ token }}'
-
     - name: Purge existing cloned GCP DB volumes
       command: >
         gcloud netapp volumes delete {{ item }}-{{ clone_sid|lower }}
@@ -28,6 +15,5 @@
         --force
       with_items:
         - '{{ data_vols }}'
-
       
 # ----------------------------------------------------------------------------------------------------------------------

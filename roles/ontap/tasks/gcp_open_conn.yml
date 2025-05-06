@@ -10,10 +10,8 @@
     - gcp_open_conn
     - gcp_snap_del
     - gcp_snap_snap
-    - gcp_snap_shot
-    - gcp_clone_fact
-    - gcp_clone_file
-    - gcp_snap_clone
+    - gcp_snapshot_snap
+    - gcp_vols_fact
     - gcp_snapshot_clone
 
 

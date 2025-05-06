@@ -62,6 +62,7 @@
       when: clone_exist.stdout == 'YES'
       with_items:
         - '{{ asm_disk_groups }}'
+      ignore_errors: yes
       tags:
         - ora_dg_drop
 
@@ -109,6 +110,15 @@
           - '{{ nfs_lifs }}'
       tags:
         - ora_del_files
+
+    - set_fact:
+        vol_delete: "{{ clone_exist.stdout }}"
+      delegate_facts: true
+      delegate_to: "{{ item }}"
+      loop: "{{ groups['gcp'] }}"
+
+    - debug:
+        msg: "{{ clone_exist.stdout }}"
 
   tags:
     - ora_clone_drop

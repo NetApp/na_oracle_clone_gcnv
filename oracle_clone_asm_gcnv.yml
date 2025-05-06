@@ -24,6 +24,7 @@
       include_role:
         name: ontap
         tasks_from: gcp_volume_purge.yml
+      when: vol_delete 
   tags:
     - gcp_vols_purge
 
